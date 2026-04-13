@@ -18,6 +18,7 @@ along with sedutil.  If not, see <http://www.gnu.org/licenses/>.
 
 * C:E********************************************************************** */
 #include <iostream>
+#include <cstring>
 #include "os.h"
 #include "DtaHashPwd.h"
 #include "DtaOptions.h"
@@ -94,6 +95,20 @@ int main(int argc, char * argv[])
 		d->no_hash_passwords = opts.no_hash_passwords;
 
 		d->output_format = opts.output_format;
+	}
+
+	static char stdin_pw[256] = {0};
+	if (opts.read_password_from_stdin && opts.password) {
+		if (fgets(stdin_pw, sizeof(stdin_pw), stdin) == NULL) {
+			LOG(E) << "Failed to read password from stdin";
+			return DTAERROR_COMMAND_ERROR;
+		}
+		size_t len = strlen(stdin_pw);
+		if (len > 0 && stdin_pw[len - 1] == '\n')
+			stdin_pw[len - 1] = '\0';
+		argv[opts.password] = stdin_pw;
+		if (opts.newpassword)
+			argv[opts.newpassword] = stdin_pw;
 	}
 
     switch (opts.action) {

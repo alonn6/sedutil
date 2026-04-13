@@ -30,6 +30,7 @@ void usage()
     printf("sedutil-cli <-v> <-n> <action> <options> <device>\n");
     printf("-v (optional)                       increase verbosity, one to five v's\n");
     printf("-n (optional)                       no password hashing. Passwords will be sent in clear text!\n");
+    printf("-s (optional)                       read password from stdin (avoids password exposure in process list and logs)\n");
     printf("-l (optional)                       log style output to stderr only\n");
     printf("actions \n");
     printf("--scan \n");
@@ -135,6 +136,11 @@ uint8_t DtaOptions(int argc, char * argv[], DTA_OPTIONS * opts)
 			opts->no_hash_passwords = true;
 			LOG(D) << "Password hashing is disabled";
                 }
+		else if (!(strcmp("-s", argv[i]))) {
+			baseOptions += 1;
+			opts->read_password_from_stdin = true;
+			LOG(D) << "Password will be read from stdin";
+		}
 		else if (!strcmp("-l", argv[i])) {
 			baseOptions += 1;
 			opts->output_format = sedutilNormal;
